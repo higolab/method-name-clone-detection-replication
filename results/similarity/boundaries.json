@@ -1,0 +1,42 @@
+{
+  "target_cosine": {
+    "edges": [
+      0.593959085585242,
+      0.8687059226437871
+    ],
+    "maximum": 1.0,
+    "minimum": 0.1070335127305811,
+    "quantiles": [
+      {
+        "decision": "retained",
+        "quantile": 0.3333333333333333,
+        "value": 0.593959085585242
+      },
+      {
+        "decision": "retained",
+        "quantile": 0.6666666666666666,
+        "value": 0.8687059226437871
+      }
+    ]
+  },
+  "tsed": {
+    "edges": [
+      0.313953488372093,
+      0.5113636363636364
+    ],
+    "maximum": 1.0,
+    "minimum": 0.0,
+    "quantiles": [
+      {
+        "decision": "retained",
+        "quantile": 0.3333333333333333,
+        "value": 0.313953488372093
+      },
+      {
+        "decision": "retained",
+        "quantile": 0.6666666666666666,
+        "value": 0.5113636363636364
+      }
+    ]
+  }
+}

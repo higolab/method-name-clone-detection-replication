@@ -1,0 +1,30 @@
+{
+  "estimator": "fixed_cells_joint_pair_bootstrap",
+  "target": "conditional comparison within the evaluated datasets and fixed models",
+  "resampling_unit": "source pair within dataset-language; joint across all models and conditions",
+  "fixed_factors": [
+    "model",
+    "dataset_language",
+    "prompt"
+  ],
+  "aggregation": "equal-weight metric averages over fixed cells; no cell resampling",
+  "samples": 10000,
+  "seed": 20260630,
+  "random_generator": "numpy.random.PCG64",
+  "numpy_version": "2.5.2",
+  "interval": "nominal 95% percentile",
+  "p_value": "two-sided centered bootstrap: mean(abs(draw - observed) >= abs(observed))",
+  "holm": "comparison; all metrics and all reporting scopes",
+  "pair_exchangeability_assumption": true,
+  "shared_methods_between_classes": "not separately clustered; intervals do not establish method-population uncertainty",
+  "undefined_metric_policy": "fail with model, condition, metric and replicate identity",
+  "families": {
+    "original-mask": 27,
+    "good_name-mask": 27,
+    "semantic_mismatch_name-good_name": 27
+  },
+  "revision": "2026-09-21-centered-bootstrap",
+  "timing": "exploratory; references and correction families revised after observing outcomes",
+  "test": "two-sided centered bootstrap: mean(abs(draw - observed) >= abs(observed))",
+  "mcnemar": "historical only; not reported in current manuscript"
+}
