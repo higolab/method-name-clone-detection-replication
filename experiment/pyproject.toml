@@ -10,6 +10,7 @@ dependencies = [
   "jsonschema==4.26.0",
   "apted==1.0.3",
   "numpy==2.5.2",
+  "pandas==3.0.5",
   "tree-sitter==0.26.0",
   "tree-sitter-c==0.24.2",
   "tree-sitter-c-sharp==0.23.5",

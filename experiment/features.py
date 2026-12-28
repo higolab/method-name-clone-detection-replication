@@ -4,6 +4,8 @@ import json
 import math
 from pathlib import Path
 
+import pandas as pd
+
 from additional.original_name_similarity.records import load_original_name_pairs, build_original_name_pool
 from rename.good_name.embedding_artifacts import read_complete_name_pool_input
 from rename.good_name.embedding_validation import (
@@ -17,6 +19,13 @@ CROSS = "pair_level_shuffled_good_name"
 def cosine(left, right):
     numerator = sum(a * b for a, b in zip(left, right, strict=True))
     return numerator / (math.sqrt(sum(a*a for a in left)) * math.sqrt(sum(b*b for b in right)))
+
+
+def aligned_study_value(raw):
+    """Apply the archived Aligned metric only. Original uses the raw ratio."""
+    if not math.isfinite(raw):
+        raise ValueError(f"nonfinite Aligned cosine: {raw}")
+    return max(-1.0, min(1.0, raw))
 
 
 def unique(records, field):
@@ -101,7 +110,28 @@ def aligned_cosines(output, group):
         yield pair, cosine(left, right), donor
 
 
+def import_measurements(path, metrics):
+    """Replay the study's CSV import for Aligned and TSED, preserving the inputs."""
+    with path.open("x", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(["pair_id", "tsed", "aligned_raw", "aligned_archived"])
+        for pair, row in metrics.items():
+            raw = row["aligned_raw"]
+            writer.writerow([pair, row["tsed"], raw, aligned_study_value(raw)])
+    imported = pd.read_csv(path, keep_default_na=False).set_index("pair_id")
+    if not imported.index.is_unique or set(imported.index) != metrics.keys():
+        raise ValueError("measurement import changed pair identities")
+    for pair, row in metrics.items():
+        row["cosine"] = float(imported.at[pair, "aligned_archived"])
+        row["tsed"] = float(imported.at[pair, "tsed"])
+    for row in metrics.values():
+        donor = row["donor_pair_id"]
+        row["assigned_cosine"] = metrics[donor]["cosine"] if donor else ""
+
+
 def measure(directory):
+    if (directory / "features.json").exists():
+        raise FileExistsError(directory / "features.json")
     original = original_cosines(directory / "original_names/batch")
     with (directory / "tsed/pair_features.csv").open() as stream:
         features = unique(csv.DictReader(stream), "pair_id")
@@ -114,13 +144,13 @@ def measure(directory):
             path = f"additional/{condition}/{group}"
             hashes[path] = digest(requests(OUTPUT, path))
         for pair, value, donor in aligned_cosines(OUTPUT, group):
-            metrics[pair] = dict(cosine=value, original_cosine=original.pop(pair),
+            if pair not in original:
+                raise ValueError(f"duplicate or unexpected Aligned pair: {pair}")
+            metrics[pair] = dict(aligned_raw=value, original_cosine=original.pop(pair),
                                  tsed=features.pop(pair)["tsed"], donor_pair_id=donor)
     if features or original:
         raise ValueError(f"unmatched pairs: {sorted(original)}")
-    for row in metrics.values():
-        donor = row["donor_pair_id"]
-        row["assigned_cosine"] = metrics[donor]["cosine"] if donor else ""
+    import_measurements(directory / "measurements.csv", metrics)
     with (directory / "features.json").open("x") as stream:
         json.dump({"hashes": hashes, "pairs": metrics}, stream, allow_nan=False)
 
