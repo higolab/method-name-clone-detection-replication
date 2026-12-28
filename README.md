@@ -4,6 +4,13 @@ This package reproduces the statistical analyses from saved model decisions and 
 
 Start with [the main comparisons](results/main/fixed_scope_effects.csv) or [the controls](results/controls/control_effects.csv). The [figures](results/figures) are the archived plots from the study. To check the numbers, run the analysis below. No model access, GPU or API key is needed.
 
+## Choose a starting point
+
+- **Check the paper's numbers.** [Run the analysis](#reproduce-the-results) using the saved decisions and measured similarities.
+- **Try the experiment without credentials.** [Run four synthetic pairs](experiment/README.md#try-four-pairs) through all seven conditions.
+- **Inspect the study prompts.** [Rebuild the inputs](experiment/README.md#rebuild-the-study-prompts) from the benchmark downloads and saved names. This checks all 10,300 naming and 61,800 detection requests without invoking a model.
+- **Run new inference.** [Follow the model instructions](experiment/README.md#run-the-detectors) for the study assignments or [generate new names](experiment/README.md#generate-new-names). Live experiments require external services and GPU resources.
+
 ## Reproduce the results
 
 Use Python 3.14.6 and the package versions in [requirements.txt](requirements.txt). Run these commands from the repository root in a POSIX shell.
@@ -12,12 +19,13 @@ Use Python 3.14.6 and the package versions in [requirements.txt](requirements.tx
 python3.14 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python analysis/test_snapshot.py
+.venv/bin/python analysis/verify_measurements.py
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python analysis/reproduce.py
 ```
 
 The script verifies [SHA256SUMS](SHA256SUMS), reads [decisions.csv](predictions/decisions.csv) and writes the recomputed tables to `build/`. It checks 18 files byte for byte against the archive, including a digest of the empty-group log. It leaves the reference files untouched. Check `build/run.json` for the run status and the list of verified files. A failed run exits with an error. Exact floating-point comparisons can expose differences between numerical environments.
 
-The analysis starts after preprocessing, inference and embedding computation. We include the pair IDs, gold labels, decisions, derived similarities and preprocessing failure records. The package omits benchmark source code, method names, prompts, raw model responses and model weights. It does not rerun the models or redraw the PDFs.
+The [experiment guide](experiment/README.md) documents source edits, two supplied naming responses, measurement precision and model settings. The repository includes prompt templates, generated names and assignments. Download benchmark code and model weights separately. Full prompts, provider envelopes, embedding vectors and credentials are excluded. The figures are archived PDFs. The scripts recompute their underlying numerical results.
 
 ## Reading the results
 

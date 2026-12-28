@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "method-pair-record-v1.json",
+  "title": "MethodPairRecord v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "record_id", "pair_id", "dataset", "language", "condition",
+    "expected_label", "methods", "transformation", "provenance"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "record_id": {"type": "string", "minLength": 1},
+    "pair_id": {"type": "string", "minLength": 1},
+    "dataset": {"type": "string", "minLength": 1},
+    "language": {"enum": ["c", "cs", "java", "py"]},
+    "condition": {"enum": ["original", "mask", "good_name", "semantic_mismatch_name"]},
+    "expected_label": {"enum": ["Clone", "NonClone"]},
+    "methods": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index", "name", "code", "code_hash", "source_pair_id",
+          "source_method_index"
+        ],
+        "properties": {
+          "index": {"type": "integer"},
+          "name": {"type": "string", "minLength": 1},
+          "code": {"type": "string", "minLength": 1},
+          "code_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "source_pair_id": {"type": "string", "minLength": 1},
+          "source_method_index": {"type": "integer"}
+        }
+      }
+    },
+    "transformation": {"type": "object"},
+    "provenance": {"type": "object"}
+  }
+}

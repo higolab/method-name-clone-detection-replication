@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prompt-record-v1.json",
+  "title": "PromptRecord v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "task", "prompt_variant", "input", "metadata", "provenance"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "id": {"type": "string", "minLength": 1},
+    "task": {"enum": ["method_naming", "clone_detection"]},
+    "prompt_variant": {"type": "string", "minLength": 1},
+    "input": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "metadata": {
+      "type": "object",
+      "required": ["dataset", "language", "condition"],
+      "properties": {
+        "dataset": {"type": "string", "minLength": 1},
+        "language": {"type": "string", "minLength": 1},
+        "condition": {"type": "string", "minLength": 1},
+        "pair_id": {"type": "string", "minLength": 1},
+        "source_id": {"type": "string", "minLength": 1},
+        "method_index": {"type": "integer"}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["input_hash", "upstream_manifest_hash"],
+      "properties": {
+        "input_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "upstream_manifest_hash": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

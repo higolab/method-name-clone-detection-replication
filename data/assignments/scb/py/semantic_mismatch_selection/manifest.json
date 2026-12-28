@@ -1,0 +1,47 @@
+{
+  "configuration": {
+    "bottom_fraction": 0.25,
+    "candidate_embeddings_hash": "87a6d981d5d5702a7766b1618007904a2c08735f0bbf500e1e8c189b0de5cbf4",
+    "candidate_names_hash": "24d5704caa9e68ad7d6eca023ca2b10f72015c6b4a457548d1fc66940aae4d87",
+    "condition": "semantic_mismatch_selection",
+    "dataset": "scb",
+    "dimension": 3072,
+    "embedding_model": "text-embedding-3-large",
+    "language": "py",
+    "max_name_uses": 2,
+    "method_ids_hash": "592699f5bfb738edc1caa16c53e2f0b0609cdc7a16fe1ad53714118a577a5807",
+    "name_pool_dir": "experiment/output/rename/scb/py/name_pool",
+    "numpy_version": "2.5.2",
+    "seed": 0,
+    "similarity_backend": "numpy_matrix",
+    "similarity_dtype": "float64",
+    "similarity_operation": "matmul_divide_outer_norm"
+  },
+  "content_hash": "13122bb832dd20606772d527ec870d4ade4d57ed1335ce69a62035e25e3a54f3",
+  "counts": {
+    "error": 0,
+    "skip": 0,
+    "success": 2000
+  },
+  "dependencies": {
+    "name_pool_manifest": "686cc4f72652a155cb892af3192cc7bd41f2a8f9e120483492f6533cf6a63c56"
+  },
+  "inputs": {
+    "name_pool/errors.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "name_pool/manifest.json": "b0e41743387c12f0ff25a26bc47447a331c5d7e47f50fd20021b23edc5dd8920",
+    "name_pool/method_name_embeddings/py.jsonl": "05b9fa964005116ca81c62579e720128bc136ef7c7fc5d3d27aa1e7d7e45c30f",
+    "name_pool/method_names/py.jsonl": "7a834752df9cdad73048a4d686794bfe406e346cfaf5c6cb4a99f983e3403006",
+    "name_pool/name_embeddings/py.jsonl": "499d2e6c2863cec188f40f8b995cccf451c4d335050345729089caebc1b35288",
+    "name_pool/unique_names/py.jsonl": "b38a5865587cca77e392eafe45f30b1436868d8bb2356351d3784886c3835a03"
+  },
+  "outputs": {
+    "errors.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "semantic_mismatch_names/py.jsonl": "cdfefbed18f2e15cbbcde994aa0ab7c219a9c6d7e9106f6bbf61ddb6da22e5d3"
+  },
+  "schema_version": "1.0",
+  "status": "complete",
+  "step": "semantic_mismatch_name_selection",
+  "strategies": {
+    "choose_semantic_mismatch_name": 2000
+  }
+}

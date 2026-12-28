@@ -3,3 +3,16 @@ build/
 __pycache__/
 *.pyc
 .DS_Store
+env/
+.env
+*.egg-info/
+*.lock
+nohup*.out
+.batch/
+log/
+models/
+experiment/output/
+data/femp/*
+!data/femp/src/
+data/scb/
+data/script/*report.md

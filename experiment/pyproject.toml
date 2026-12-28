@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clone-experiment"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "jsonschema==4.26.0",
+  "apted==1.0.3",
+  "numpy==2.5.2",
+  "tree-sitter==0.26.0",
+  "tree-sitter-c==0.24.2",
+  "tree-sitter-c-sharp==0.23.5",
+  "tree-sitter-java==0.23.5",
+  "tree-sitter-python==0.25.0",
+]
+
+[project.optional-dependencies]
+openai = ["openai>=2,<3"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

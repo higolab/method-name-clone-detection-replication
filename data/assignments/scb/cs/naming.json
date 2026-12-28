@@ -1,0 +1,47 @@
+{
+  "model_name": "gpt-5.6-sol",
+  "model_path": "openai:responses",
+  "default": {
+    "generation_config": {
+      "max_new_tokens": 16,
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "top_k": 1
+    },
+    "metadata": {}
+  },
+  "overrides": {
+    "scb/cs/Clone586::0": {
+      "generation_config": {
+        "max_new_tokens": 32,
+        "temperature": 0.0,
+        "top_k": 1,
+        "top_p": 1.0
+      },
+      "metadata": {
+        "patch_provenance": {
+          "confirmed_same_model": true,
+          "confirmed_same_prompt": true,
+          "operation": "import_user_supplied_completed_response",
+          "response_envelope_available": false
+        }
+      }
+    },
+    "scb/cs/Clone775::0": {
+      "generation_config": {
+        "max_new_tokens": 32,
+        "temperature": 0.0,
+        "top_k": 1,
+        "top_p": 1.0
+      },
+      "metadata": {
+        "patch_provenance": {
+          "confirmed_same_model": true,
+          "confirmed_same_prompt": true,
+          "operation": "import_user_supplied_completed_response",
+          "response_envelope_available": false
+        }
+      }
+    }
+  }
+}

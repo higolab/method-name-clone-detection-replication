@@ -1,0 +1,47 @@
+{
+  "configuration": {
+    "bottom_fraction": 0.25,
+    "candidate_embeddings_hash": "d72f01c02e1cdc790cb028ef07cc50ff6802ab18163236d5a03e22f07b3d7afd",
+    "candidate_names_hash": "0c017ed5a3a4cccb7dea513049233e667e2f9c4d164aca08d1b0ec4a41d2a73b",
+    "condition": "semantic_mismatch_selection",
+    "dataset": "scb",
+    "dimension": 3072,
+    "embedding_model": "text-embedding-3-large",
+    "language": "java",
+    "max_name_uses": 2,
+    "method_ids_hash": "85244d56c3a541a6488c88025f1a266579b961ec3970dc8344937f08965e58c2",
+    "name_pool_dir": "experiment/output/rename/scb/java/name_pool",
+    "numpy_version": "2.5.2",
+    "seed": 0,
+    "similarity_backend": "numpy_matrix",
+    "similarity_dtype": "float64",
+    "similarity_operation": "matmul_divide_outer_norm"
+  },
+  "content_hash": "c8518a364c3ebc4cab62b1e66c1cb62119c74193e1f754153eec5e38a72e8f05",
+  "counts": {
+    "error": 0,
+    "skip": 0,
+    "success": 1986
+  },
+  "dependencies": {
+    "name_pool_manifest": "2e46bee83dc5ea662fb9d82636a65959571c28bec93fa53df67df62ef3ba95e7"
+  },
+  "inputs": {
+    "name_pool/errors.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "name_pool/manifest.json": "2ae6db8dc1a5bb726f1396d378f848d680f02cd6aadcb57b8f666e6406b7f0fc",
+    "name_pool/method_name_embeddings/java.jsonl": "6ba2119ce15d58330e52f312dd0e0e22edf19e9d77799844997e467b37f36a5e",
+    "name_pool/method_names/java.jsonl": "6263b93f9ea97947e52c79e01321bb380980ed7b1e230011fe497f5033818f23",
+    "name_pool/name_embeddings/java.jsonl": "7ddb5dfce9e9a3724c84a61cb272002bb72be83bbdb641c14ec5cbfe8fcb51c1",
+    "name_pool/unique_names/java.jsonl": "f60350b136853d27bdd3e9951cf2064d25094bd696d776e135605c1910d55ab4"
+  },
+  "outputs": {
+    "errors.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "semantic_mismatch_names/java.jsonl": "50aa35cd45ad31adf28226934644033981e7842f2d6e63f8ae42d81faee69e68"
+  },
+  "schema_version": "1.0",
+  "status": "complete",
+  "step": "semantic_mismatch_name_selection",
+  "strategies": {
+    "choose_semantic_mismatch_name": 1986
+  }
+}
