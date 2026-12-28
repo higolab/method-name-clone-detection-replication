@@ -1,82 +1,21 @@
 # Prompt generation
 
-Prompt artifacts are generated from complete canonical dataset variants. Run the
-pipeline from either the repository root or another working directory; the script
-resolves the repository root from its own location.
+Complete the [experiment setup](../../README.md#setup) first. Both stages run offline from the repository root.
 
-## Setup
+| Stage | Required variants | Output under `experiment/output/prompts/` |
+| --- | --- | --- |
+| `method-naming` | Mask | `method_naming/<dataset>/<language>/mask/` |
+| `clone-detection` | Original, Mask, Aligned and Mismatch | `clone_detection/<dataset>/<language>/<condition>/` |
 
-Create the experiment environment before running either stage:
+Preview the commands for the five dataset and language groups.
 
-```bash
-cd experiment
-python3 -m venv .venv
-.venv/bin/pip install -e .
-cd ..
-```
-
-Prompt generation is offline and does not require an OpenAI API key.
-
-## Method-naming prompts
-
-Generate mask method-naming prompts for the five declared dataset/language groups:
-
-```bash
-experiment/src/prompts/run_pipeline.sh method-naming
-```
-
-The stage reads the aggregate canonical mask artifact at
-`experiment/output/dataset_variants/mask` and writes one artifact per group under:
-
-```text
-experiment/output/prompts/method_naming/<dataset>/<language>/mask/
-```
-
-It generates five prompt artifacts in total. Each output directory contains
-`prompts.jsonl`, `errors.jsonl`, and `manifest.json`.
-
-## Clone-detection prompts
-
-Generate all four clone-detection conditions for the five declared groups:
-
-```bash
-experiment/src/prompts/run_pipeline.sh clone-detection
-```
-
-For each group, the stage explicitly reads these variants:
-
-```text
-original                 experiment/output/dataset_variants/original
-mask                     experiment/output/dataset_variants/mask
-good_name                experiment/output/dataset_variants/good_name/<dataset>/<language>
-semantic_mismatch_name   experiment/output/dataset_variants/semantic_mismatch_name/<dataset>/<language>
-```
-
-It validates all four variants for a group before publishing that group's prompts.
-The stage writes 20 prompt artifacts in total under:
-
-```text
-experiment/output/prompts/clone_detection/<dataset>/<language>/<condition>/
-```
-
-Each output directory contains `prompts.jsonl`, `errors.jsonl`, and
-`manifest.json`.
-
-## Dry run and replacement
-
-Inspect the exact five commands for either stage without reading variants or
-writing outputs:
-
-```bash
+```sh
 experiment/src/prompts/run_pipeline.sh --dry-run method-naming
 experiment/src/prompts/run_pipeline.sh --dry-run clone-detection
 ```
 
-Normal execution passes `--replace` explicitly. Existing prompt artifact
-directories are regenerated from their declared canonical inputs. A missing or
-invalid input fails clearly; the script does not select an alternate input or
-condition.
+Remove `--dry-run` to run a stage. **Each stage replaces its existing prompt files.** Between stages, [generate names](../../inference.md#generate-new-names) or run `experiment/.venv/bin/python experiment/replay.py apply` with the saved names.
 
-There is intentionally no combined `all` stage. Method naming must occur before
-good-name generation, while clone-detection prompt generation requires the
-completed good-name and semantic-mismatch variants.
+The launcher reads `original/` and `mask/` directly under `experiment/output/dataset_variants/`. It reads `good_name/` and `semantic_mismatch_name/` by dataset and language.
+
+Each output directory contains `prompts.jsonl`, `errors.jsonl` and `manifest.json`. Expect five naming directories and 20 main detection directories. The [three controls](../additional_experiments/) use a separate launcher.
