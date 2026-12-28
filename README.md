@@ -15,7 +15,7 @@ python3.14 -m venv .venv
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python analysis/reproduce.py
 ```
 
-The script verifies [SHA256SUMS](SHA256SUMS), reads [decisions.csv](predictions/decisions.csv) and writes the recomputed tables to `build/`. It checks 17 files byte for byte against the archive, including a digest of the empty-group log. It leaves the reference files untouched. Check `build/run.json` for the run status and the list of verified files. A failed run exits with an error. Exact floating-point comparisons can expose differences between numerical environments.
+The script verifies [SHA256SUMS](SHA256SUMS), reads [decisions.csv](predictions/decisions.csv) and writes the recomputed tables to `build/`. It checks 18 files byte for byte against the archive, including a digest of the empty-group log. It leaves the reference files untouched. Check `build/run.json` for the run status and the list of verified files. A failed run exits with an error. Exact floating-point comparisons can expose differences between numerical environments.
 
 The analysis starts after preprocessing, inference and embedding computation. We include the pair IDs, gold labels, decisions, derived similarities and preprocessing failure records. The package omits benchmark source code, method names, prompts, raw model responses and model weights. It does not rerun the models or redraw the PDFs.
 
@@ -37,7 +37,7 @@ The script prints both columns. The [per-combination table](results/main/stratum
 | RQ1 · Original and Aligned versus Mask | [Main effects](results/main/fixed_scope_effects.csv) | [4](results/figures/Figure_4.pdf), [5](results/figures/Figure_5.pdf) |
 | RQ2 · Name-only versus Aligned | [Control effects](results/controls/control_effects.csv) | [6](results/figures/Figure_6.pdf) |
 | RQ3 · Mismatch and transferred names versus Aligned | [Main effects](results/main/fixed_scope_effects.csv), [control effects](results/controls/control_effects.csv) | [7](results/figures/Figure_7.pdf), [8](results/figures/Figure_8.pdf), [9](results/figures/Figure_9.pdf) |
-| Changes in correctness by Name-only outcome | [Pooled transitions](results/transitions/group_comparisons.csv) | [10](results/figures/Figure_10.pdf) |
+| Changes in correctness by Name-only outcome | [Manuscript comparisons](results/transitions/manuscript_comparisons.csv) | [10](results/figures/Figure_10.pdf) |
 | Recall by code and name similarity | [Regional effects](results/similarity/effects.csv), [overall recall](results/similarity/overall_recall.json), [Original minus Aligned](results/similarity/original_aligned.csv) | [11](results/figures/Figure_11.pdf), [12](results/figures/Figure_12.pdf) |
 
 ## Population and columns
@@ -72,7 +72,19 @@ The column `tsed` measures structural code similarity. The columns `cosine` and 
 The [analysis protocol](data/analysis_protocol.json) describes the main comparisons. The bootstrap resamples pairs within each dataset–language group and keeps the same draw across models and conditions. Models and groups stay fixed. Different pairs may share methods or donor names. The analysis does not cluster those dependencies separately.
 
 - The performance comparisons use 10,000 draws, percentile intervals and two-sided centered bootstrap tests. Each comparison has its own Holm family of 27 tests for three metrics or nine tests for a single metric. The base seeds are 20260630 for the main comparisons and 20260827 for the controls. [controls.py](analysis/controls.py) specifies the offsets for each transfer condition.
-- The [transition analysis](analysis/transitions.py) pools eligible counts within each reporting scope. It retains all 36 planned Holm slots. Nineteen comparisons have complete inference. Twelve have point estimates with an empty group in at least one bootstrap draw. Five have an empty observed group. The script records each empty group in `build/transitions/group_comparison_errors.jsonl` and checks its digest. Missing estimates and intervals remain blank.
+- The [transition analysis](analysis/transitions.py) pools eligible counts within each reporting scope. For the paper’s results, use [manuscript_comparisons.csv](results/transitions/manuscript_comparisons.csv). The [reporting code](analysis/reporting.py) applies the eligibility rules and the Monte Carlo precision check described below.
 - The [similarity analysis](analysis/similarity.py) uses the 5,150 positive pairs. It recalculates the [bin boundaries](results/similarity/boundaries.json) at full precision and reuses the joint draws for Original versus Aligned. The transition and similarity analyses each use 10,000 draws with base seed 20260913.
 
 The choice of references and correction families was revised after inspecting outcomes. Interpret these comparisons as exploratory.
+
+## How to read the transition results
+
+The [manuscript table](results/transitions/manuscript_comparisons.csv) compares Name-only correct versus Name-only incorrect within each group of Mask decisions. For rows marked `improvement`, the event is correcting a Mask error. For `worsening`, the event is losing a correct Mask decision. To express worsening as retention, subtract each event rate from one and reverse the difference.
+
+All 36 comparisons retain their slots in the Holm adjustment. Eighteen comparisons support statistical inference. Five have an empty observed group, and another twelve have an empty group in at least one bootstrap draw. The script logs each empty group in `build/transitions/group_comparison_errors.jsonl`. One further comparison has a group with no observed corrections. The table leaves inferential fields blank for these 18 descriptive comparisons. The adjustment uses one for those slots internally.
+
+The [original calculation](results/transitions/group_comparisons.csv) remains available for auditing. It predates the reporting rules. For example, the overall negative-pair improvement comparison has 0 corrections out of 12 and 11 out of 35. Resampling the first group always gives zero corrections. The paper reports counts and rates only, so the historical adjusted value of 0.0192 must not be interpreted as evidence of significance.
+
+For each eligible comparison, `tail_count` counts centered bootstrap differences at least as extreme in magnitude as the observed difference. The ratio to 10,000 gives `raw_p`. A zero count does not imply that the underlying probability is zero. The columns `mc_low` and `mc_high` give a two-sided Clopper–Pearson interval for that probability, with noncoverage 0.01 / 36 per comparison. This gives at least 99% simultaneous coverage for Monte Carlo uncertainty. The separate columns `ci_low` and `ci_high` describe the 95% percentile interval for the rate difference.
+
+For a zero count, the paper reports significance only if the Holm-adjusted upper endpoint (`holm_upper`) is below 0.05. For other eligible comparisons, the decision uses `holm_p`. For overall positive-pair improvement, the adjusted upper endpoint is approximately 0.03196. This bound accounts for uncertainty from the finite number of draws. The authors chose this precision check after inspecting the results.

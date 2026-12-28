@@ -10,6 +10,7 @@ import numpy as np
 import original
 import overall
 import performance
+import reporting
 import similarity
 import transitions
 from inputs import load
@@ -50,7 +51,7 @@ def performance_tables(quads, groups):
 def transition_tables(frame):
     output = BUILD / "transitions"
     transitions.validate_outcomes(frame)
-    rows, cells, _, errors = transitions.compare_pooled_transition_groups(
+    rows, cells, draws, errors = transitions.compare_pooled_transition_groups(
         frame, transitions.SAMPLES, transitions.SEED
     )
     if len(rows) != transitions.PLANNED_TESTS or any(
@@ -58,6 +59,8 @@ def transition_tables(frame):
         for r in rows
     ):
         raise ValueError("planned Holm family mismatch")
+    report = reporting.manuscript_rows(rows, draws)
+    write_table(output / "manuscript_comparisons.csv", report)
     write_table(output / "group_comparisons.csv", rows)
     write_table(output / "group_comparison_cells.csv", cells)
     path = output / "group_comparison_errors.jsonl"

@@ -4,8 +4,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
+
 from inputs import CROSS, TRANSFER, decode, load
+from reporting import comparison, manuscript_rows
 from reproduce import ROOT
+from transitions import SAMPLES, pooled_result
 
 
 class SnapshotTests(unittest.TestCase):
@@ -48,6 +52,39 @@ class SnapshotTests(unittest.TestCase):
     def test_gold_and_identity(self):
         with self.assertRaisesRegex(ValueError, "gold label"):
             decode(dict(self.row, expected="False"))
+
+
+class ReportingTests(unittest.TestCase):
+    def record(self, observed, draw):
+        counts = np.tile(np.array(draw), (SAMPLES + 1, 1, 1))
+        counts[0] = observed
+        identity = dict(gold="Clone", scope="overall", level="all", transition="improvement")
+        row, _ = pooled_result(counts, identity, SAMPLES)
+        return comparison(row, counts)
+
+    def test_homogeneous_group_is_descriptive(self):
+        row = self.record([[12, 0], [35, 11]], [[12, 0], [35, 12]])
+        self.assertEqual(row["status"], "withheld")
+        self.assertEqual(row["incorrect_rate"], 0)
+        self.assertEqual(row["correct_rate"], 11 / 35)
+        for key in ("raw_p", "holm_p", "ci_low", "ci_high", "holm_upper", "significant"):
+            self.assertIsNone(row[key])
+
+    def test_empty_draw_is_unavailable(self):
+        row = self.record([[12, 1], [35, 11]], [[0, 0], [47, 12]])
+        self.assertEqual(row["reason"], "empty_group_in_bootstrap_draw")
+        self.assertEqual(row["invalid_draws"], SAMPLES)
+        self.assertIsNone(row["raw_p"])
+
+    def test_zero_tail_uses_exact_upper_endpoint(self):
+        counts = [[100, 5], [100, 20]]
+        row = self.record(counts, counts)
+        self.assertEqual(row["tail_count"], 0)
+        self.assertAlmostEqual(row["mc_high"], 1 - (0.01 / 72) ** (1 / SAMPLES), places=12)
+
+    def test_missing_family_members_fail(self):
+        with self.assertRaisesRegex(ValueError, "missing"):
+            manuscript_rows([], {})
 
 
 if __name__ == "__main__":
